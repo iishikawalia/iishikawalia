@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+# Recommendation letters and anything else that must not be public
+private-documents/*
+!private-documents/.gitkeep

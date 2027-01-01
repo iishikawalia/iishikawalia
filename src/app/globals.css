@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-stone: #e2e0da;
+  --color-paper: #eeede8;
+  --color-ink: #1a1a18;
+  --color-muted: #585650;
+  --color-rule: #b9b6ad;
+  --color-carmine: #ad0f30;
+  --color-blush: #f3c9cf;
+  --color-ash: #a9a69e;
+  --color-coal-rule: #45443f;
+
+  --font-sans: var(--ff-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, Menlo, monospace;
+  --font-display: var(--ff-display), "Century Schoolbook", Georgia, serif;
+  --font-cut-10: var(--ff-10), var(--ff-display), Georgia, serif;
+  --font-cut-20: var(--ff-20), var(--ff-display), Georgia, serif;
+  --font-cut-35: var(--ff-35), var(--ff-display), Georgia, serif;
+  --font-cut-50: var(--ff-50), var(--ff-display), Georgia, serif;
+  --font-cut-70: var(--ff-70), var(--ff-display), Georgia, serif;
+  --font-cut-100: var(--ff-100), var(--ff-display), Georgia, serif;
+
+  /* Type scale: everything on the site uses one of these. */
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.1875rem, 0.4vw + 1.08rem, 1.4375rem);
+  --text-lead--line-height: 1.45;
+  --text-h3: clamp(1.5rem, 0.7vw + 1.3rem, 2rem);
+  --text-h3--line-height: 1.15;
+  --text-h2: clamp(2.125rem, 2vw + 1.5rem, 3.5rem);
+  --text-h2--line-height: 1.04;
+  --text-h1: clamp(2.5rem, 3.2vw + 1.6rem, 4.75rem);
+  --text-h1--line-height: 1;
+  --text-name: clamp(3.5rem, 10.4vw, 10rem);
+  --text-name--line-height: 0.88;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-stone);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-carmine); color: var(--color-paper); }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  button { cursor: pointer; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+}
+
+@utility gutter {
+  --gutter: max(clamp(1.125rem, 4vw, 4rem), env(safe-area-inset-left));
+  padding-inline: var(--gutter);
+}
+
+/* Text link: the underline thickens rather than moving or changing colour. */
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  transition: text-decoration-thickness 150ms;
+  &:hover { text-decoration-thickness: 3px; }
+}
+
+/* Height animation for the timeline panels. */
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 420ms cubic-bezier(0.3, 0.7, 0.2, 1), visibility 0s 420ms;
+}
+.panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 420ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.panel > div { overflow: hidden; min-height: 0; }
+
+dialog::backdrop { background: rgb(26 26 24 / 0.82); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 1ms !important; transition-delay: 0s !important; animation-duration: 1ms !important; }
+}
+
+@media print {
+  .panel { grid-template-rows: 1fr; visibility: visible; }
+}
