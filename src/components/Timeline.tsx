@@ -13,7 +13,7 @@ const titleClass: Record<Kind, string> = {
   Campus: "font-medium text-h3",
   Achievement: "font-display font-bold text-[clamp(3.25rem,8.4vw,8rem)] leading-[0.9] tracking-tight",
   Presentation: "font-display text-h2",
-  Goal: "font-cut-50 text-h2",
+  Next: "font-cut-50 text-h2",
 };
 
 type Props = { milestones: Milestone[]; now: number; panels: Record<string, ReactNode> };

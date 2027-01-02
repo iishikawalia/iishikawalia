@@ -22,7 +22,7 @@ export type Kind =
   | "Campus"
   | "Achievement"
   | "Presentation"
-  | "Goal";
+  | "Next";
 
 /** Redaction cut for the date: 100 is the coarsest, 0 is fully resolved. */
 export type Cut = 0 | 10 | 20 | 35 | 50 | 70 | 100;

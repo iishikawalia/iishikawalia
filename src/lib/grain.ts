@@ -121,7 +121,7 @@ export function drawGrain(ctx: CanvasRenderingContext2D, o: GrainOptions) {
 
   for (const k of knots) {
     lens(k, 0.94);
-    ctx.fillStyle = k.active || k.style === "solid" ? colors.accent : k.style === "ink" ? colors.line : colors.ground;
+    ctx.fillStyle = (k.active && k.style !== "dashed") || k.style === "solid" ? colors.accent : k.style === "ink" ? colors.line : colors.ground;
     ctx.fill();
     ctx.strokeStyle = k.active || k.style === "solid" ? colors.accent : colors.line;
     ctx.lineWidth = 1.25;

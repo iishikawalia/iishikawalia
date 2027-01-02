@@ -8,7 +8,7 @@ export const knotStyle: Record<Kind, KnotStyle> = {
   Campus: "open",
   Achievement: "solid",
   Presentation: "ink",
-  Goal: "dashed",
+  Next: "dashed",
 };
 
 export const cutClass: Record<Cut, string> = {

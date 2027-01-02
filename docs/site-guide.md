@@ -91,5 +91,5 @@ This repository is public, so everything in it can be read by anyone, including 
 
 - **The grain** (`src/lib/grain.ts`) draws time as a field of lines. Milestones are knots the lines part around; the future is dashed. The homepage drawing and the timeline use the same code.
 - **The dates** use Redaction, a typeface with seven resolutions, which sharpens from 2023 to now. It is open source (SIL OFL), as are Instrument Sans and Spline Sans Mono.
-- **Knots** differ by kind: outlined for education and campus, solid ink for professional work and presentations, a core inside an outline for research, carmine for achievements, dashed for goals.
+- **Knots** differ by kind: outlined for education and campus, solid ink for professional work and presentations, a core inside an outline for research, carmine for achievements, dashed for what comes next.
 - Colours and type sizes are defined once, at the top of `src/app/globals.css`.
