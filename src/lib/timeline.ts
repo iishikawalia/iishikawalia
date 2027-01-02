@@ -1,15 +1,4 @@
-import type { Cut, Kind } from "@/data/types";
-import type { KnotStyle } from "./grain";
-
-export const knotStyle: Record<Kind, KnotStyle> = {
-  Education: "open",
-  Research: "ink",
-  "Professional experience": "ink",
-  Campus: "open",
-  Achievement: "solid",
-  Presentation: "ink",
-  Next: "dashed",
-};
+import type { Cut } from "@/data/types";
 
 export const cutClass: Record<Cut, string> = {
   0: "font-display",

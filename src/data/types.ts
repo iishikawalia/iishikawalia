@@ -1,3 +1,5 @@
+import type { Glyph } from "../lib/glyphs.ts";
+
 /** A fact about an entry. `null` means "not provided yet": it is never guessed. */
 export type Field = { label: string; value: string | null };
 
@@ -38,6 +40,8 @@ export type Milestone = {
   /** Large date, then the quieter line under it. */
   date: [string, string?];
   cut: Cut;
+  /** Its small drawing. The choices are in src/lib/glyphs.ts. */
+  glyph: Glyph;
   /** Place in the homepage drawing. Times are decimal years: April 2026 ends at 2026.33. */
   score: { from: number; to: number; lane: number; size: number; label: string; side: "top" | "bottom" };
   /** id of the milestone this one continues into. */

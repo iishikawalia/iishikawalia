@@ -1,27 +1,24 @@
+import { drawGlyph, type Glyph } from "./glyphs";
+
 /**
  * The grain: a field of fine lines running along time.
- * Each milestone is a knot. Lines part around it and close again behind it.
+ * Each milestone is a small drawing. Lines part around it like water around a stone.
  *
  * `t` is distance along time, `c` is distance across the field, both in pixels.
  * Setting `vertical` swaps the axes, so the same drawing serves both layouts.
  */
-export type KnotStyle = "solid" | "ink" | "open" | "dashed";
-
 export type Knot = {
   id: string;
-  /** Start and end along time. */
-  from: number;
-  to: number;
-  /** Centre across the field. */
+  glyph: Glyph;
+  /** Centre along time, and across the field. */
+  at: number;
   lane: number;
-  /** Where it is drawn, once its neighbours are taken into account. Set by drawGrain. */
-  drawn?: number;
-  /** Half thickness at its widest. */
+  /** Radius the drawing and the water around it take up. */
   size: number;
-  style: KnotStyle;
+  /** A bold line from one point in time to another: how long it lasted, or an open entry. */
+  span?: [number, number];
+  /** Drawn in the accent colour. */
   active?: boolean;
-  /** Still running: filled up to today, open beyond it. */
-  ongoing?: boolean;
   /** Draw a thread from this knot to the next one with this id. */
   continues?: string;
 };
@@ -37,58 +34,37 @@ export type GrainOptions = {
   /** Distance over which the field opens out from its starting point. 0 to disable. */
   opening?: number;
   /** Lines from the edge of the field to a knot. */
-  leaders?: { id: string; at: number; side: "top" | "bottom" }[];
+  leaders?: { id: string; side: "top" | "bottom" }[];
   /** 0 to 1, for the entrance. */
   progress?: number;
   colors: { ground: string; line: string; accent: string };
 };
 
-/** Ends of a knot: a circle, or a pill when it lasts longer than it is thick. */
-function ends(k: Knot) {
-  const middle = (k.from + k.to) / 2;
-  const half = Math.max((k.to - k.from) / 2, k.size);
-  return { start: middle - half, end: middle + half };
-}
-
-/** How far a line resting `d` away from a knot's centre is pushed aside at `t`, like water around a stone. */
-function pushed(t: number, rest: number, start: number, end: number, size: number) {
+/** How far a line resting `rest` away from a knot's centre is pushed aside at `along`, like water around a stone. */
+function pushed(along: number, rest: number, size: number) {
+  const near = 1 - (along / (size * 7)) ** 2;
+  if (near <= 0) return 0;
   const d = Math.max(rest, size * 0.16); // keeps lines that meet a stone head-on from turning sharply
-  const along = Math.max(start + size - t, t - (end - size), 0);
-  let y = (d + Math.sqrt(d * d + 4 * size * size)) / 2;
-  if (along) {
-    // Flow around a cylinder: y (1 - size^2 / (along^2 + y^2)) = d, found by bisection.
-    let low = Math.max(d, 0);
-    let high = y;
-    for (let i = 0; i < 14; i++) {
-      y = (low + high) / 2;
-      if (y * (1 - (size * size) / (along * along + y * y)) < d) low = y;
-      else high = y;
-    }
+  // Flow around a cylinder: y (1 - size^2 / (along^2 + y^2)) = d, found by bisection.
+  let low = d;
+  let high = (d + Math.sqrt(d * d + 4 * size * size)) / 2;
+  let y = high;
+  for (let i = 0; i < 14; i++) {
+    y = (low + high) / 2;
+    if (y * (1 - (size * size) / (along * along + y * y)) < d) low = y;
+    else high = y;
   }
-  return (y - d) * Math.exp(-((d / (size * 3.4)) ** 2)); // stones only disturb the water near them
+  return (y - d) * near * near * Math.exp(-((d / (size * 3.4)) ** 2)); // stones only disturb the water near them
 }
 
 /** A stone drifts a little with the flow its neighbours cause, so the lines still wrap it evenly. */
-function settle(all: Knot[]): Knot[] {
-  // Work that continues starts where the stone before it ends, and sits level with it.
-  const earlier = (k: Knot) => all.find((n) => n.continues === k.id);
-  const knots = all.map((k) => {
-    const before = earlier(k);
-    return before ? { ...k, from: Math.max(k.from, ends(before).end) } : k;
-  });
-  const settled = knots.map((k) => {
-    const t = (k.from + k.to) / 2;
+function settle(knots: Knot[]) {
+  return knots.map((k) => {
     const shift = knots.reduce((sum, n) => {
       if (n === k || n.lane === k.lane) return sum;
-      const { start, end } = ends(n);
-      const side = k.lane < n.lane ? -1 : 1;
-      return sum + side * pushed(t, Math.abs(k.lane - n.lane), start, end, n.size);
+      return sum + (k.lane < n.lane ? -1 : 1) * pushed(k.at - n.at, Math.abs(k.lane - n.lane), n.size);
     }, 0);
     return { ...k, drawn: k.lane + shift };
-  });
-  return settled.map((k) => {
-    const before = settled.find((n) => n.id === earlier(k)?.id);
-    return before ? { ...k, drawn: before.drawn } : k;
   });
 }
 
@@ -120,11 +96,10 @@ export function drawGrain(ctx: CanvasRenderingContext2D, o: GrainOptions) {
     const c0 = resting(base, seed, t);
     let c = c0;
     for (const k of knots) {
-      const { start, end } = ends(k);
       // A line chooses its side once, at the knot's middle, so it never jumps across.
-      const side = resting(base, seed, (start + end) / 2) < k.lane ? -1 : 1;
+      const side = resting(base, seed, k.at) < k.lane ? -1 : 1;
       const d = (c0 - k.lane) * side;
-      c += side * pushed(t, d, start, end, k.size);
+      c += side * pushed(t - k.at, d, k.size);
     }
     return c;
   };
@@ -154,59 +129,59 @@ export function drawGrain(ctx: CanvasRenderingContext2D, o: GrainOptions) {
   ctx.setLineDash([]);
   ctx.globalAlpha = 1;
 
-  const stone = (k: Knot) => {
-    const { start, end } = ends(k);
-    const r = k.size * 0.9;
-    const a = start + k.size - r;
-    const b = end - k.size + r;
-    ctx.beginPath();
-    if (vertical) ctx.roundRect((k.drawn ?? k.lane) - r, a, r * 2, b - a, r);
-    else ctx.roundRect(a, (k.drawn ?? k.lane) - r, b - a, r * 2, r);
-  };
+  const point = (t: number, c: number): [number, number] => (vertical ? [c, t] : [t, c]);
 
+  // How long each one lasted. Solid up to today, dashed beyond it.
   for (const k of knots) {
-    stone(k);
-    const fill = (k.active && k.style !== "dashed") || k.style === "solid" ? colors.accent : k.style === "ink" ? colors.line : colors.ground;
-    ctx.fillStyle = k.ongoing ? colors.ground : fill;
-    ctx.fill();
-    if (k.ongoing) {
-      // Ongoing work is filled up to today and left open beyond it.
-      ctx.save();
-      ctx.clip();
-      ctx.fillStyle = fill;
-      if (vertical) ctx.fillRect(0, 0, breadth, o.now);
-      else ctx.fillRect(0, 0, o.now, breadth);
-      ctx.restore();
-    }
-    ctx.strokeStyle = k.active || k.style === "solid" ? colors.accent : colors.line;
-    ctx.lineWidth = 1.25;
-    ctx.setLineDash(k.style === "dashed" ? [3, 4] : []);
-    ctx.stroke();
+    if (!k.span) continue;
+    const [from, until] = k.span;
+    const bar = (a: number, b: number, dash: number[]) => {
+      if (b <= a) return;
+      ctx.beginPath();
+      to(a, k.drawn);
+      to(b, k.drawn);
+      ctx.setLineDash(dash);
+      ctx.stroke();
+    };
+    ctx.strokeStyle = k.active ? colors.accent : colors.line;
+    ctx.lineWidth = 4;
+    bar(from, Math.min(until, o.now), []);
+    bar(Math.max(from, o.now), until, [4, 7]);
     ctx.setLineDash([]);
-  }
-
-  // Leaders tie each label at the edge of the field to its knot.
-  ctx.strokeStyle = colors.line;
-  ctx.lineWidth = 1;
-  for (const { id, at, side } of o.leaders ?? []) {
-    const k = knots.find((n) => n.id === id);
-    if (!k) continue;
-    ctx.beginPath();
-    to(at, side === "top" ? 0 : breadth);
-    to(at, (k.drawn ?? k.lane) + (side === "top" ? -1 : 1) * k.size * 0.9);
-    ctx.stroke();
   }
 
   // Continuity: one thread through both halves of the same piece of work.
   for (const k of knots) {
     const next = k.continues && knots.find((n) => n.id === k.continues);
     if (!next) continue;
+    const bend = (k.at + next.at) / 2;
     ctx.beginPath();
-    to((k.from + k.to) / 2, (k.drawn ?? k.lane));
-    to(next.from + Math.min((next.to - next.from) / 2, 60), (next.drawn ?? next.lane));
+    ctx.moveTo(...point(k.at, k.drawn));
+    ctx.bezierCurveTo(...point(bend, k.drawn), ...point(bend, next.drawn), ...point(next.at, next.drawn));
     ctx.strokeStyle = colors.accent;
     ctx.lineWidth = 2.5;
     ctx.stroke();
+  }
+
+  // Leaders tie each label at the edge of the field to its knot.
+  ctx.strokeStyle = colors.line;
+  ctx.lineWidth = 1;
+  for (const { id, side } of o.leaders ?? []) {
+    const k = knots.find((n) => n.id === id);
+    if (!k) continue;
+    ctx.beginPath();
+    to(k.at, side === "top" ? 0 : breadth);
+    to(k.at, k.drawn);
+    ctx.stroke();
+  }
+
+  for (const k of knots) {
+    const [x, y] = point(k.at, k.drawn);
+    ctx.beginPath();
+    ctx.arc(x, y, k.size * 0.97, 0, Math.PI * 2);
+    ctx.fillStyle = colors.ground;
+    ctx.fill();
+    drawGlyph(ctx, k.glyph, { x, y, size: k.size * 0.84 }, { ink: k.active ? colors.accent : colors.line, accent: colors.accent, ground: colors.ground });
   }
   ctx.restore();
 }

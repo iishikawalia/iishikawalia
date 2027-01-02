@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Kind, Milestone } from "@/data/types";
 import { drawGrain, grainColors, prefersReducedMotion, prepareCanvas, type Knot } from "@/lib/grain";
-import { cutClass, knotStyle } from "@/lib/timeline";
+import { cutClass } from "@/lib/timeline";
 
 /** Each kind of milestone has its own typographic voice, so the kinds read apart without colour coding. */
 const titleClass: Record<Kind, string> = {
@@ -41,16 +41,15 @@ export function Timeline({ milestones, now, panels }: Props) {
       const isOpen = state.current.open.includes(m.id);
       const top = li.offsetTop;
       const middle = head.offsetTop + Math.min(head.offsetHeight / 2, width * 0.9);
-      const size = sizes.current[m.id] ?? width * 0.16;
-      const reach = size;
+      const size = sizes.current[m.id] ?? width * 0.19;
       if (m.score.from > now && now_ === height) now_ = i ? top : 0;
       return {
         id: m.id,
-        from: middle - reach,
-        to: isOpen ? Math.max(top + li.offsetHeight - 24, middle + reach) : middle + reach,
+        glyph: m.glyph,
+        at: middle,
         lane: width / 2,
         size,
-        style: knotStyle[m.kind],
+        span: isOpen ? [middle, Math.max(top + li.offsetHeight - 24, middle)] : undefined,
         active: state.current.active === m.id,
         continues: m.continues,
       };
@@ -75,7 +74,8 @@ export function Timeline({ milestones, now, panels }: Props) {
       const width = canvas.current?.clientWidth ?? 0;
       let moving = false;
       for (const m of milestones) {
-        const goal = width * (open.includes(m.id) ? 0.17 : active === m.id ? 0.17 : m.kind === "Achievement" ? 0.16 : 0.12);
+        const narrow = width < 90;
+        const goal = width * (narrow ? 0.31 : open.includes(m.id) || active === m.id || m.kind === "Achievement" ? 0.23 : 0.2);
         const at = sizes.current[m.id] ?? goal;
         const next = prefersReducedMotion() || Math.abs(goal - at) < 0.3 ? goal : at + (goal - at) * 0.16;
         if (next !== at) moving = true;

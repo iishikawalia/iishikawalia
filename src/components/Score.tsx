@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Milestone } from "@/data/types";
 import { drawGrain, grainColors, prefersReducedMotion, prepareCanvas, type Knot } from "@/lib/grain";
-import { axis, knotStyle, position } from "@/lib/timeline";
+import { axis, position } from "@/lib/timeline";
 
 /** Labels sit at a milestone's middle, or near its start when it is still running. */
-const labelAt = (m: Milestone) => position(m.score.to - m.score.from > 1 ? m.score.from + 0.04 : (m.score.from + m.score.to) / 2);
+const labelAt = (m: Milestone) => position(m.score.to - m.score.from > 1 ? m.score.from + 0.07 : (m.score.from + m.score.to) / 2);
 
 /** The homepage drawing: the whole timeline as one field of grain. Each label opens its milestone below. */
 export function Score({ milestones, now }: { milestones: Milestone[]; now: number }) {
@@ -25,18 +25,18 @@ export function Score({ milestones, now }: { milestones: Milestone[]; now: numbe
     const small = width < 1024;
     const knots: Knot[] = milestones.map((m) => {
       const grown = swell.current[m.id] ?? 0;
-      const size = height * m.score.size * (small ? 0.8 : 1) * (1 + grown * 0.28);
+      const size = height * m.score.size * (small ? 0.8 : 1) * (1 + grown * 0.16);
       const from = position(m.score.from) * width;
-      const to = position(m.score.to) * width;
+      const until = position(m.score.to) * width;
       return {
         id: m.id,
-        from,
-        to,
+        glyph: m.glyph,
+        // On phones there are no labels to line up with, so keep every drawing whole.
+        at: small ? Math.min(Math.max(labelAt(m) * width, size * 0.95), width - size * 0.95) : labelAt(m) * width,
         lane: m.score.lane * height,
         size,
-        style: knotStyle[m.kind],
+        span: until - from > size * 3.4 ? [from, until] : undefined,
         active: grown > 0.5,
-        ongoing: m.score.from < now && m.score.to > now,
         continues: m.continues,
       };
     });
@@ -47,7 +47,7 @@ export function Score({ milestones, now }: { milestones: Milestone[]; now: numbe
       knots,
       now: position(now) * width,
       opening: width * 0.2,
-      leaders: small ? [] : milestones.map((m) => ({ id: m.id, at: labelAt(m) * width, side: m.score.side })),
+      leaders: small ? [] : milestones.map((m) => ({ id: m.id, side: m.score.side })),
       progress: progress.current,
       colors: grainColors(canvas.current),
     });
