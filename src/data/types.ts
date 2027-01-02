@@ -38,8 +38,8 @@ export type Milestone = {
   /** Large date, then the quieter line under it. */
   date: [string, string?];
   cut: Cut;
-  /** Place in the homepage drawing. Times are decimal years: April 2026 ends at 2026.33. */
-  score: { from: number; to: number; lane: number; size: number; label: string; side: "top" | "bottom" };
+  /** Place in the homepage calendar. Times are decimal years: April 2026 ends at 2026.33. */
+  score: { from: number; to: number; label: string };
   /** id of the milestone this one continues into. */
   continues?: string;
   body?: string[];

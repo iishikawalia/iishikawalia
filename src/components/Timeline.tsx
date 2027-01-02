@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { Kind, Milestone } from "@/data/types";
-import { drawGrain, grainColors, prefersReducedMotion, prepareCanvas, type Knot } from "@/lib/grain";
-import { cutClass, knotStyle } from "@/lib/timeline";
+import { blockClass, cutClass } from "@/lib/timeline";
 
 /** Each kind of milestone has its own typographic voice, so the kinds read apart without colour coding. */
 const titleClass: Record<Kind, string> = {
@@ -19,81 +18,9 @@ const titleClass: Record<Kind, string> = {
 type Props = { milestones: Milestone[]; now: number; panels: Record<string, ReactNode> };
 
 export function Timeline({ milestones, now, panels }: Props) {
-  const list = useRef<HTMLOListElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
   const items = useRef<Record<string, HTMLLIElement | null>>({});
-  const sizes = useRef<Record<string, number>>({});
   const [open, setOpen] = useState<string[]>([]);
   const [active, setActive] = useState<string | null>(null);
-  const state = useRef({ open, active });
-
-  const draw = useCallback(() => {
-    const el = canvas.current;
-    if (!el || !list.current) return;
-    const width = el.clientWidth;
-    const height = list.current.offsetHeight;
-    const ctx = prepareCanvas(el, width, height);
-    if (!ctx) return;
-    let now_ = height;
-    const knots: Knot[] = milestones.map((m, i) => {
-      const li = items.current[m.id]!;
-      const head = li.firstElementChild as HTMLElement;
-      const isOpen = state.current.open.includes(m.id);
-      const top = li.offsetTop;
-      const middle = head.offsetTop + Math.min(head.offsetHeight / 2, width * 0.9);
-      const size = sizes.current[m.id] ?? width * 0.16;
-      const reach = size * 3;
-      if (m.score.from > now && now_ === height) now_ = i ? top : 0;
-      return {
-        id: m.id,
-        from: middle - reach,
-        to: isOpen ? Math.max(top + li.offsetHeight - 24, middle + reach) : middle + reach,
-        lane: width / 2,
-        size,
-        style: knotStyle[m.kind],
-        active: state.current.active === m.id,
-        continues: m.continues,
-      };
-    });
-    drawGrain(ctx, {
-      length: height,
-      breadth: width,
-      vertical: true,
-      lines: width < 90 ? 11 : 27,
-      knots,
-      now: now_,
-      opening: 420,
-      colors: grainColors(el),
-    });
-  }, [milestones, now]);
-
-  // Ease each knot towards its size: resting, in view, or open.
-  useEffect(() => {
-    state.current = { open, active };
-    let frame = 0;
-    const tick = () => {
-      const width = canvas.current?.clientWidth ?? 0;
-      let moving = false;
-      for (const m of milestones) {
-        const goal = width * (open.includes(m.id) ? 0.25 : active === m.id ? 0.22 : m.kind === "Achievement" ? 0.2 : 0.14);
-        const at = sizes.current[m.id] ?? goal;
-        const next = prefersReducedMotion() || Math.abs(goal - at) < 0.3 ? goal : at + (goal - at) * 0.16;
-        if (next !== at) moving = true;
-        sizes.current[m.id] = next;
-      }
-      draw();
-      if (moving) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [open, active, milestones, draw]);
-
-  // Panels change the list's height while they animate, so the grain follows every frame.
-  useEffect(() => {
-    const resize = new ResizeObserver(draw);
-    if (list.current) resize.observe(list.current);
-    return () => resize.disconnect();
-  }, [draw]);
 
   useEffect(() => {
     const seen = new IntersectionObserver(
@@ -141,13 +68,7 @@ export function Timeline({ milestones, now, panels }: Props) {
   };
 
   return (
-    <div className="relative">
-      <canvas
-        ref={canvas}
-        aria-hidden
-        className="pointer-events-none absolute top-0 left-0 h-full w-14 md:left-[15rem] md:w-36 xl:left-[19rem] xl:w-44"
-      />
-      <ol ref={list} className="relative">
+      <ol>
         {milestones.map((m, i) => {
           const panel = panels[m.id];
           const Head = panel ? "button" : "div";
@@ -161,8 +82,17 @@ export function Timeline({ milestones, now, panels }: Props) {
               ref={(el) => {
                 items.current[m.id] = el;
               }}
-              className="py-8 md:py-11"
+              className="relative py-8 md:py-11"
             >
+              {/* The line, and a block that grows to the length of the entry when it is open. */}
+              <span aria-hidden className={`absolute inset-y-0 left-[0.5625rem] border-l md:left-[17.5rem] xl:left-[21.5rem] ${m.score.from > now ? "border-dashed border-ink" : "border-ink"}`} />
+              {m.continues && <span aria-hidden className="absolute top-12 -bottom-12 z-[1] left-2 w-[3px] bg-carmine md:left-[17.4375rem] xl:left-[21.4375rem]" />}
+              <span
+                aria-hidden
+                className={`absolute top-10 left-0 z-[2] w-[1.1875rem] transition-[height,background-color] duration-[420ms] md:top-14 md:left-[16.9375rem] xl:left-[20.9375rem] ${
+                  isOpen ? "h-[calc(100%-4.5rem)] md:h-[calc(100%-6rem)]" : "h-[1.1875rem]"
+                } ${m.kind === "Next" ? `bg-stone ${blockClass.Next}` : isActive ? "bg-carmine" : blockClass[m.kind]}`}
+              />
               <h3>
                 <Head
                   {...(panel && {
@@ -172,10 +102,10 @@ export function Timeline({ milestones, now, panels }: Props) {
                     onClick: () => toggle(m.id),
                     onKeyDown: (e: KeyboardEvent) => onKey(e, i),
                   })}
-                  className="group grid w-full grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 text-left md:grid-cols-[15rem_9rem_minmax(0,1fr)] md:gap-x-0 xl:grid-cols-[19rem_11rem_minmax(0,1fr)]"
+                  className="group grid w-full grid-cols-[1.25rem_minmax(0,1fr)] gap-x-5 text-left md:grid-cols-[15rem_5rem_minmax(0,1fr)] md:gap-x-0 xl:grid-cols-[19rem_5rem_minmax(0,1fr)]"
                 >
                   <span
-                    className={`col-start-2 mb-3 block transition-colors md:col-start-1 md:row-start-1 md:mb-0 md:pr-5 md:text-right ${
+                    className={`col-start-2 mb-3 block transition-colors md:col-start-1 md:row-start-1 md:mb-0 md:text-right ${
                       isActive ? "text-carmine" : ""
                     }`}
                   >
@@ -183,7 +113,7 @@ export function Timeline({ milestones, now, panels }: Props) {
                     {m.date[1] && <span className="mt-1.5 block text-body leading-tight">{m.date[1]}</span>}
                   </span>
                   <span
-                    className={`col-start-2 block min-w-0 md:col-start-3 md:row-start-1 md:ml-6 ${
+                    className={`col-start-2 block min-w-0 md:col-start-3 md:row-start-1 ${
                       big ? "-mr-(--gutter) bg-carmine px-5 py-7 text-paper md:px-9 md:py-10" : ""
                     }`}
                   >
@@ -201,13 +131,12 @@ export function Timeline({ milestones, now, panels }: Props) {
               </h3>
               {panel && (
                 <div id={`${m.id}-panel`} className="panel" data-open={isOpen} inert={!isOpen}>
-                  <div className="pl-[4.5rem] md:pl-[25.5rem] xl:pl-[31.5rem]">{panel}</div>
+                  <div className="pl-10 md:pl-[20rem] xl:pl-[24rem]">{panel}</div>
                 </div>
               )}
             </li>
           );
         })}
       </ol>
-    </div>
   );
 }

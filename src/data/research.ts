@@ -15,7 +15,7 @@ export const research: Research[] = [
     stage: "Ongoing",
     stageNote: "Submission project",
     figure: "fusion",
-    figureCaption: "Two kinds of evidence, one prediction. An illustration of the idea, not a result.",
+    figureCaption: "A scan and a table of values, leading to one prediction. An illustration of the idea, not a result.",
     abstract:
       "Research on predicting congenital heart disease before birth, using prenatal ultrasound images alongside clinical, tabular information.",
     problem: [
@@ -52,7 +52,7 @@ export const research: Research[] = [
     stage: "Ongoing",
     stageNote: "Submission project",
     figure: "domains",
-    figureCaption: "The same structure, seen in three differently acquired sources. An illustration of the idea, not a result.",
+    figureCaption: "The same structure in three scans of different quality. An illustration of the idea, not a result.",
     abstract:
       "Research on fetal ultrasound datasets from different geographical domains, and on representations that hold up when the population and the acquisition setting change.",
     problem: [
@@ -83,7 +83,7 @@ export const research: Research[] = [
     stage: "Accepted",
     stageNote: "Publication expected",
     figure: "injection",
-    figureCaption: "One line in a document that behaves as an instruction. An illustration of the idea, not a result.",
+    figureCaption: "One line in a document that is really an instruction. An illustration of the idea, not a result.",
     abstract:
       "Research on prompt injection vulnerabilities, and defensive approaches to them, in LLM-based systems working in the context of SEC Form 144 and Rule 144(e)(1).",
     problem: [

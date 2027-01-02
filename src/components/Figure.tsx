@@ -1,91 +1,84 @@
 import type { Research } from "@/data/types";
 
 /**
- * Research figures, drawn in the same grain as the timeline.
+ * Research figures, built from squares and bars.
  * They illustrate each question. They never represent data.
  */
 const W = 640;
 const H = 360;
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
-const smooth = (a: number, b: number, x: number) => {
-  const s = Math.min(Math.max((x - a) / (b - a), 0), 1);
-  return s * s * (3 - 2 * s);
-};
-const path = (f: (x: number) => number, a = 0, b = W, step = 16) => {
-  let d = "";
-  for (let x = a; x <= b; x += step) d += `${d ? "L" : "M"}${x} ${f(x).toFixed(1)}`;
-  return d;
-};
-/** Push a line away from an ellipse centred at (cx, cy). */
-const part = (x: number, y: number, cx: number, cy: number, rx: number, ry: number, side: 1 | -1) => {
-  const u = (x - cx) / rx;
-  if (Math.abs(u) >= 1) return y;
-  const h = ry * Math.pow(1 - u * u, 1.3);
-  const d = (y - cy) * side;
-  return y + side * (Math.sqrt(d * d + h * h) - d);
+/** Repeatable variation, so the drawing is the same on every build. */
+const noise = (a: number, b: number) => {
+  const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return s - Math.floor(s);
 };
 
-/** A curved bundle (the scan) and a ruled one (the record) become a single bundle. */
+/** An ultrasound scan: squares filling the fan shape a probe sees. `unit` is the resolution. */
+function Scan({ cx, top, radius, unit, mark }: { cx: number; top: number; radius: number; unit: number; mark?: boolean }) {
+  const n = Math.ceil(radius / unit);
+  return range(n).flatMap((row) =>
+    range(n * 2).map((col) => {
+      const x = (col - n + 0.5) * unit;
+      const y = (row + 0.5) * unit;
+      const r = Math.hypot(x, y);
+      if (r > radius || r < radius * 0.14 || Math.abs(x) > y * 0.78 + unit * 0.3) return null;
+      const marked = mark && Math.abs(x) < radius * 0.13 && Math.abs(y - radius * 0.62) < radius * 0.13;
+      const light = 0.3 + 0.3 * noise(row + unit, col) + 0.35 * Math.max(0, Math.sin(r / (radius * 0.09) + x / (radius * 0.4)));
+      return (
+        <rect
+          key={`${row}-${col}`}
+          x={(cx + x - unit / 2).toFixed(1)}
+          y={(top + y - unit / 2).toFixed(1)}
+          width={unit - 1}
+          height={unit - 1}
+          className={marked ? "fill-carmine" : undefined}
+          opacity={marked ? 1 : light.toFixed(2)}
+        />
+      );
+    }),
+  );
+}
+
+/** A scan and a table of values lead to one answer. */
 function Fusion() {
-  const n = 15;
   return (
     <>
-      {range(n).map((i) => {
-        const merged = H / 2 + (i - n / 2) * 7.6;
-        const scan = (x: number) => 92 + (i - n / 2) * 10 + Math.sin(x / 38 + i * 0.32) * 13;
-        return <path key={`s${i}`} d={path((x) => { const s = smooth(230, 470, x); return scan(x) * (1 - s) + merged * s; }, 0, W, 10)} />;
-      })}
-      {range(n).map((i) => {
-        const merged = H / 2 + (i - n / 2 + 0.5) * 7.6;
-        const row = 268 + (i - n / 2) * 10;
-        return <path key={`r${i}`} strokeDasharray={i % 2 ? undefined : "26 7 9 7"} d={path((x) => { const s = smooth(230, 470, x); return row * (1 - s) + merged * s; }, 0, W, 10)} />;
-      })}
-      <ellipse cx="560" cy={H / 2} rx="30" ry="30" className="fill-carmine" stroke="none" />
+      <Scan cx={130} top={0} radius={204} unit={9} />
+      {range(5).map((r) =>
+        range(4).map((c) => (
+          <rect key={`${r}-${c}`} x={22 + c * 56} y={234 + r * 25} width={c ? 26 + noise(r, c) * 22 : 46} height="11" opacity={c ? 0.55 : 0.95} />
+        )),
+      )}
+      <path d="M270 110H400V180H470M270 290H400V180" fill="none" stroke="currentColor" strokeWidth="2" />
+      <rect x="470" y="130" width="100" height="100" className="fill-carmine" />
     </>
   );
 }
 
-/** One form held constant while the field around it changes character. */
+/** The same structure, seen by three machines at three resolutions. */
 function Domains() {
-  const fields = [
-    { gap: 9, wave: 0, freq: 30 },
-    { gap: 13, wave: 7, freq: 34 },
-    { gap: 6.5, wave: 3, freq: 11 },
-  ];
-  const w = 200;
-  return fields.map((f, k) => {
-    const x0 = k * (w + 20);
-    const cx = x0 + w / 2;
-    const n = Math.floor(H / f.gap);
-    return (
-      <g key={k}>
-        {range(n).map((i) => {
-          const y0 = (i + 0.5) * (H / n);
-          return <path key={i} d={path((x) => part(x, y0 + Math.sin(x / f.freq + i * 0.25) * f.wave, cx, H / 2, 84, 46, y0 < H / 2 ? -1 : 1), x0, x0 + w, 5)} />;
-        })}
-        <path
-          className="fill-carmine"
-          stroke="none"
-          d={`${path((x) => H / 2 - 38 * Math.pow(Math.max(1 - ((x - cx) / 72) ** 2, 0), 1.3), cx - 72, cx + 72, 4)}${path((x) => H / 2 + 38 * Math.pow(Math.max(1 - ((x - cx) / 72) ** 2, 0), 1.3), cx - 72, cx + 72, 4)}Z`}
-        />
-      </g>
-    );
-  });
+  return [20, 11, 6].map((unit, i) => <Scan key={unit} cx={104 + i * 216} top={80} radius={166} unit={unit} mark />);
 }
 
-/** Lines of a document. One leaves its row and pulls the rest with it. */
+/** A page of text in which one line is not like the others. */
 function Injection() {
-  const rows = 19;
-  const hit = 8;
-  const ends = [640, 610, 628, 590, 640, 540, 632, 600, 640, 620, 575, 640, 605, 630, 560, 640, 615, 590, 420];
-  const order = [...range(rows).filter((i) => i !== hit), hit]; // the odd line is drawn last, on top
-  return order.map((i) => {
-    const y = 20 + i * 18;
-    if (i === hit)
-      return <path key={i} className="stroke-carmine" strokeWidth="6" d={path((x) => y + smooth(210, 430, x) * 118, 0, W, 8)} />;
-    const near = i > hit ? Math.max(0, 1 - (i - hit) / 11) : 0;
-    return <path key={i} strokeWidth={2.2} d={path((x) => y + smooth(210 + (i - hit) * 7, 440, x) * 118 * near * (i > hit ? 0.94 : 0) + (i > hit ? smooth(210, 440, x) * 7 * near : 0), 0, ends[i], 10)} />;
-  });
+  const line = (row: number) => {
+    const words: { x: number; w: number }[] = [];
+    const end = row % 5 === 4 ? 330 : 560 - noise(row, 3) * 60;
+    for (let x = 70, i = 0; x < end; i++) {
+      const w = 22 + noise(row, i) * 58;
+      words.push({ x, w });
+      x += w + 9;
+    }
+    return words;
+  };
+  return range(13).map((row) =>
+    row === 7 ? (
+      <rect key={row} x="0" y={18 + row * 25 - 5} width={W} height="21" className="fill-carmine" />
+    ) : (
+      line(row).map((w) => <rect key={`${row}-${w.x}`} x={w.x.toFixed(1)} y={18 + row * 25} width={w.w.toFixed(1)} height="11" opacity="0.8" />)
+    ),
+  );
 }
 
 const figures = { fusion: Fusion, domains: Domains, injection: Injection };
@@ -94,7 +87,7 @@ export function Figure({ name, caption, className = "" }: { name: Research["figu
   const Drawing = figures[name];
   return (
     <figure className={className}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full overflow-hidden" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+      <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" fill="currentColor" aria-hidden>
         <Drawing />
       </svg>
       {caption && <figcaption className="mt-3 text-meta opacity-75">{caption}</figcaption>}
