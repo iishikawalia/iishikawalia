@@ -25,7 +25,7 @@ export function Score({ milestones, now }: { milestones: Milestone[]; now: numbe
     const small = width < 1024;
     const knots: Knot[] = milestones.map((m) => {
       const grown = swell.current[m.id] ?? 0;
-      const size = height * m.score.size * (small ? 0.8 : 1) * (1 + grown * 0.16);
+      const size = height * m.score.size * (small ? 0.7 : 1) * (1 + grown * 0.16);
       const from = position(m.score.from) * width;
       const until = position(m.score.to) * width;
       return {
@@ -69,6 +69,7 @@ export function Score({ milestones, now }: { milestones: Milestone[]; now: numbe
     }
     const resize = new ResizeObserver(draw);
     if (box.current) resize.observe(box.current);
+    document.fonts.ready.then(draw); // the podium has lettering
     return () => {
       cancelAnimationFrame(frame);
       resize.disconnect();

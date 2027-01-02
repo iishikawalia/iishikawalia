@@ -37,7 +37,7 @@ export type GrainOptions = {
   leaders?: { id: string; side: "top" | "bottom" }[];
   /** 0 to 1, for the entrance. */
   progress?: number;
-  colors: { ground: string; line: string; accent: string };
+  colors: { ground: string; line: string; accent: string; font: string };
 };
 
 /** How far a line resting `rest` away from a knot's centre is pushed aside at `along`, like water around a stone. */
@@ -83,7 +83,7 @@ export function drawGrain(ctx: CanvasRenderingContext2D, o: GrainOptions) {
 
   const to = (t: number, c: number) => (vertical ? ctx.lineTo(c, t) : ctx.lineTo(t, c));
   const step = vertical ? 7 : 6;
-  const pad = breadth * (vertical ? 0.1 : 0.055);
+  const pad = breadth * (vertical ? 0.11 : 0.075); // room for the outer lines to bend
 
   const resting = (base: number, seed: number, t: number) => {
     const open = opening ? 0.06 + 0.94 * (1 - Math.pow(1 - Math.min(Math.max(t, 0) / opening, 1), 3)) : 1;
@@ -181,7 +181,7 @@ export function drawGrain(ctx: CanvasRenderingContext2D, o: GrainOptions) {
     ctx.arc(x, y, k.size * 0.97, 0, Math.PI * 2);
     ctx.fillStyle = colors.ground;
     ctx.fill();
-    drawGlyph(ctx, k.glyph, { x, y, size: k.size * 0.84 }, { ink: k.active ? colors.accent : colors.line, accent: colors.accent, ground: colors.ground });
+    drawGlyph(ctx, k.glyph, { x, y, size: k.size * 0.88 }, { ...colors, ink: colors.line });
   }
   ctx.restore();
 }
@@ -201,7 +201,7 @@ export function prepareCanvas(canvas: HTMLCanvasElement, width: number, height: 
 export function grainColors(el: Element) {
   const s = getComputedStyle(el);
   const get = (name: string) => s.getPropertyValue(name).trim();
-  return { ground: get("--color-stone"), line: get("--color-ink"), accent: get("--color-carmine") };
+  return { ground: get("--color-stone"), line: get("--color-ink"), accent: get("--color-carmine"), font: `${get("--ff-display")}, Georgia, serif` };
 }
 
 export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -41,7 +41,7 @@ export function Timeline({ milestones, now, panels }: Props) {
       const isOpen = state.current.open.includes(m.id);
       const top = li.offsetTop;
       const middle = head.offsetTop + Math.min(head.offsetHeight / 2, width * 0.9);
-      const size = sizes.current[m.id] ?? width * 0.19;
+      const size = sizes.current[m.id] ?? width * 0.26;
       if (m.score.from > now && now_ === height) now_ = i ? top : 0;
       return {
         id: m.id,
@@ -75,7 +75,7 @@ export function Timeline({ milestones, now, panels }: Props) {
       let moving = false;
       for (const m of milestones) {
         const narrow = width < 90;
-        const goal = width * (narrow ? 0.31 : open.includes(m.id) || active === m.id || m.kind === "Achievement" ? 0.23 : 0.2);
+        const goal = width * (narrow ? 0.38 : open.includes(m.id) || active === m.id || m.kind === "Achievement" ? 0.3 : 0.26);
         const at = sizes.current[m.id] ?? goal;
         const next = prefersReducedMotion() || Math.abs(goal - at) < 0.3 ? goal : at + (goal - at) * 0.16;
         if (next !== at) moving = true;
@@ -92,6 +92,7 @@ export function Timeline({ milestones, now, panels }: Props) {
   useEffect(() => {
     const resize = new ResizeObserver(draw);
     if (list.current) resize.observe(list.current);
+    document.fonts.ready.then(draw); // the podium has lettering
     return () => resize.disconnect();
   }, [draw]);
 
@@ -145,7 +146,7 @@ export function Timeline({ milestones, now, panels }: Props) {
       <canvas
         ref={canvas}
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 h-full w-14 md:left-[15rem] md:w-36 xl:left-[19rem] xl:w-44"
+        className="pointer-events-none absolute top-0 left-0 h-full w-20 md:left-[15rem] md:w-40 xl:left-[19rem] xl:w-56"
       />
       <ol ref={list} className="relative">
         {milestones.map((m, i) => {
@@ -172,7 +173,7 @@ export function Timeline({ milestones, now, panels }: Props) {
                     onClick: () => toggle(m.id),
                     onKeyDown: (e: KeyboardEvent) => onKey(e, i),
                   })}
-                  className="group grid w-full grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 text-left md:grid-cols-[15rem_9rem_minmax(0,1fr)] md:gap-x-0 xl:grid-cols-[19rem_11rem_minmax(0,1fr)]"
+                  className="group grid w-full grid-cols-[5rem_minmax(0,1fr)] gap-x-4 text-left md:grid-cols-[15rem_10rem_minmax(0,1fr)] md:gap-x-0 xl:grid-cols-[19rem_14rem_minmax(0,1fr)]"
                 >
                   <span
                     className={`col-start-2 mb-3 block transition-colors md:col-start-1 md:row-start-1 md:mb-0 md:pr-5 md:text-right ${
@@ -201,7 +202,7 @@ export function Timeline({ milestones, now, panels }: Props) {
               </h3>
               {panel && (
                 <div id={`${m.id}-panel`} className="panel" data-open={isOpen} inert={!isOpen}>
-                  <div className="pl-[4.5rem] md:pl-[25.5rem] xl:pl-[31.5rem]">{panel}</div>
+                  <div className="pl-[6rem] md:pl-[26.5rem] xl:pl-[34.5rem]">{panel}</div>
                 </div>
               )}
             </li>

@@ -48,7 +48,7 @@ All content is in `src/data`. You should not need to touch a component.
 Copy an entry in `timeline.ts` and keep the list in date order. Three parts are specific to the drawing:
 
 - `cut` is how resolved the date looks: `100` is coarsest, then `70`, `50`, `35`, `20`, `10`, and `0` is crisp.
-- `glyph` is its small drawing: `book`, `orbit`, `saturn`, `podium`, `sun`, `moon`, `board`, `paper` or `dots`.
+- `glyph` is its illustration: `book`, `orbit`, `saturn`, `podium`, `sun`, `moon`, `arches`, `paper` or `peaks`.
 - `score` places it in the homepage drawing. `from` and `to` are decimal years (mid-2026 is `2026.5`), `lane` is its height from 0 to 1, `size` its thickness, and `side` puts its label above or below.
 
 If time moves past mid-2027, extend `scale` and `axis` in `src/lib/timeline.ts`. The line between past and future is set to the date of the build, so publishing again moves it.
@@ -92,5 +92,5 @@ This repository is public, so everything in it can be read by anyone, including 
 
 - **The grain** (`src/lib/grain.ts`) draws time as a field of lines. Lines part around each milestone; the future is dashed. The homepage drawing and the timeline use the same code.
 - **The dates** use Redaction, a typeface with seven resolutions, which sharpens from 2023 to now. It is open source (SIL OFL), as are Instrument Sans and Spline Sans Mono.
-- **The drawings** in `src/lib/glyphs.ts` stand for the milestones: a book for starting the degree, a full turn around a cube for Vue360Infra, Saturn for Saturnalia, a podium with its third step lit, a sun for the summer project and a moon for its part-time continuation, a presentation board, an accepted paper, and three dots for what comes next. A bold line shows how long something lasted.
+- **The illustrations** in `src/lib/glyphs.ts` stand for the milestones, drawn like small engravings: an open book for starting the degree, a city block on a turntable for Vue360Infra, Saturn for Saturnalia, a podium with a trophy on its third step, a sun for the summer project and a moon for its part-time continuation, brick arches for IIMA (after its campus), a sealed paper for AISC, and a peak still in dashed outline for what comes next. A bold line shows how long something lasted.
 - Colours and type sizes are defined once, at the top of `src/app/globals.css`.
