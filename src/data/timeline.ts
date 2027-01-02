@@ -10,7 +10,7 @@ export const timeline: Milestone[] = [
     summary: "Started a B.Tech in Computer Engineering.",
     date: ["2023", "to 2024"],
     cut: 100,
-    score: { from: 2023.6, to: 2024.5, label: "B.Tech begins" },
+    score: { from: 2023.6, to: 2024.5, lane: 0.5, size: 0.11, label: "B.Tech begins", side: "top" },
     fields: [
       { label: "Degree", value: "B.Tech, Computer Engineering" },
       { label: "Early technical interests", value: null },
@@ -28,7 +28,7 @@ export const timeline: Milestone[] = [
     summary: "Six months working with a startup alongside my degree.",
     date: ["Nov 2025", "to April 2026"],
     cut: 70,
-    score: { from: 2025.83, to: 2026.33, label: "Vue360Infra" },
+    score: { from: 2025.83, to: 2026.33, lane: 0.72, size: 0.075, label: "Vue360Infra", side: "bottom" },
     fields: [
       { label: "Role", value: null },
       { label: "Responsibilities", value: null },
@@ -48,7 +48,7 @@ export const timeline: Milestone[] = [
     summary: "Part of the Hospitality Core for Saturnalia at Thapar.",
     date: ["Nov 2025"],
     cut: 50,
-    score: { from: 2025.83, to: 2025.92, label: "Saturnalia" },
+    score: { from: 2025.83, to: 2025.92, lane: 0.25, size: 0.055, label: "Saturnalia", side: "top" },
     fields: [{ label: "What I worked on", value: null }],
     media: [],
     mediaWanted: ["Saturnalia"],
@@ -63,7 +63,7 @@ export const timeline: Milestone[] = [
     summary: "Secured third place in the NPCI Hackathon.",
     date: ["Mar 2026"],
     cut: 35,
-    score: { from: 2026.17, to: 2026.25, label: "Third place, NPCI Hackathon" },
+    score: { from: 2026.17, to: 2026.25, lane: 0.3, size: 0.11, label: "Third place, NPCI Hackathon", side: "top" },
     fields: [
       { label: "Project title", value: null },
       { label: "What we built", value: null },
@@ -82,7 +82,7 @@ export const timeline: Milestone[] = [
     summary: "A summer spent on one research project, which then outlasted the summer.",
     date: ["Jun 2026", "to July 2026"],
     cut: 20,
-    score: { from: 2026.42, to: 2026.58, label: "Summer research, CoE-DSAI" },
+    score: { from: 2026.42, to: 2026.58, lane: 0.52, size: 0.08, label: "Summer research, CoE-DSAI", side: "top" },
     continues: "part-time-research",
     fields: [
       { label: "Research topic", value: null },
@@ -108,7 +108,7 @@ export const timeline: Milestone[] = [
     summary: "The summer project carried on as a part-time research internship.",
     date: ["Aug 2026", "onwards"],
     cut: 10,
-    score: { from: 2026.58, to: 2027.9, label: "Part-time research" },
+    score: { from: 2026.58, to: 2027.9, lane: 0.52, size: 0.06, label: "Part-time research", side: "bottom" },
     fields: [
       { label: "What changed after the summer", value: null },
       { label: "End date", value: null },
@@ -129,7 +129,7 @@ export const timeline: Milestone[] = [
     summary: "A presentation at IIMA on 4 December 2026.",
     date: ["4 Dec", "2026"],
     cut: 0,
-    score: { from: 2026.9, to: 2026.95, label: "IIMA" },
+    score: { from: 2026.9, to: 2026.95, lane: 0.22, size: 0.06, label: "IIMA", side: "top" },
     fields: [
       { label: "Presentation title", value: null },
       { label: "Event", value: null },
@@ -147,7 +147,7 @@ export const timeline: Milestone[] = [
     summary: "A paper acceptance, separate from the IIMA presentation.",
     date: ["2026", "to 2027"],
     cut: 0,
-    score: { from: 2026.92, to: 2026.98, label: "Paper accepted, AISC" },
+    score: { from: 2026.92, to: 2026.98, lane: 0.82, size: 0.06, label: "Paper accepted, AISC", side: "bottom" },
     fields: [
       { label: "Paper", value: null },
       { label: "Acceptance date", value: null },
@@ -166,7 +166,7 @@ export const timeline: Milestone[] = [
     summary: "The research continues, and the next milestone will go here.",
     date: ["Ahead"],
     cut: 100,
-    score: { from: 2027.5, to: 2027.58, label: "More to come" },
+    score: { from: 2027.5, to: 2027.58, lane: 0.22, size: 0.06, label: "More to come", side: "top" },
     fields: [],
     media: [],
     mediaWanted: [],

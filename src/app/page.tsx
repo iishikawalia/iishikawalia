@@ -30,7 +30,7 @@ export default function Home() {
         <div className="mb-10 grid gap-x-14 gap-y-5 md:mb-14 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:items-end">
           <h2 className="font-display text-h1">How it has come into focus</h2>
           <p className="max-w-[32rem] text-lead">
-            Open any milestone for the details. The dates sharpen as my direction does, and what comes next is still an outline.
+            Every milestone parts the grain. The dates sharpen as the direction does, and whatever has not happened yet is still a dashed line.
           </p>
         </div>
         <Timeline

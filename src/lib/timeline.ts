@@ -1,14 +1,14 @@
 import type { Cut, Kind } from "@/data/types";
+import type { KnotStyle } from "./grain";
 
-/** How each kind of milestone is filled, in the calendar and along the timeline. */
-export const blockClass: Record<Kind, string> = {
-  Education: "bg-ash",
-  Research: "bg-ink",
-  "Professional experience": "bg-muted",
-  Campus: "bg-ash",
-  Achievement: "bg-carmine",
-  Presentation: "bg-ink",
-  Next: "border border-dashed border-ink",
+export const knotStyle: Record<Kind, KnotStyle> = {
+  Education: "open",
+  Research: "ink",
+  "Professional experience": "ink",
+  Campus: "open",
+  Achievement: "solid",
+  Presentation: "ink",
+  Next: "dashed",
 };
 
 export const cutClass: Record<Cut, string> = {
@@ -22,7 +22,7 @@ export const cutClass: Record<Cut, string> = {
 };
 
 /**
- * Decimal year to position (0 to 1) in the homepage calendar.
+ * Decimal year to position (0 to 1) in the homepage drawing.
  * Quieter early years are compressed so the recent months can be read.
  */
 const scale: [number, number][] = [
